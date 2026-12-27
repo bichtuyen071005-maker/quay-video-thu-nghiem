@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quay và gán nhãn video thử nghiệm</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#f6f6f4;--fg:#1d1d1b;--mut:#6b6b66;--line:#dcdcd6;--p:#c0392b;--kb:#b7791f;--nen:#7a7a74;--cho:#2f7d4f;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+  .the{display:flex;gap:6px;margin:0 0 14px}
+  .the button{background:#fff;color:var(--fg)}
+  .the button.on{background:var(--fg);color:#fff}
+  main{max-width:1300px;margin:0 auto;padding:18px}
+  h1{font-size:20px;margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  label{font-size:14px;margin-right:14px}
+  input[type=text]{font-size:15px;padding:5px 8px;width:110px;border:1px solid var(--line);border-radius:6px}
+  button{font-size:16px;padding:9px 18px;border-radius:8px;border:1px solid var(--fg);background:var(--fg);color:#fff;cursor:pointer}
+  button.phu{background:#fff;color:var(--fg)}
+  button:disabled{opacity:.4;cursor:default}
+  .hang{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .ghi{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.5}
+  #canhbao{color:var(--p);font-size:14px;margin-top:8px}
+  #san{display:grid;grid-template-columns:1fr 300px;gap:12px}
+  @media(max-width:850px){#san{grid-template-columns:1fr}}
+  #lon{border-radius:12px;padding:22px 24px;color:#fff;background:var(--cho);min-height:250px;transition:background .2s}
+  #lon .nhan{font-size:16px;opacity:.9}
+  #lon .viec{font-size:40px;font-weight:700;line-height:1.2;margin:8px 0 14px}
+  #lon .dem{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums}
+  #lon .dem small{font-size:20px;font-weight:500;opacity:.9}
+  #tiep{font-size:17px;margin-top:10px;color:var(--fg)}
+  #dongho{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}
+  #xem{width:100%;border-radius:8px;background:#000;transform:scaleX(-1)}
+  #thanh{position:relative;height:26px;background:#ecece7;border-radius:6px;overflow:hidden;margin-top:10px}
+  #thanh .o{position:absolute;top:0;bottom:0;opacity:.85}
+  #thanh #kim{position:absolute;top:0;bottom:0;width:2px;background:#000}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+  tr.dang td{background:#fff3c4;font-weight:600}
+  tr.xong td{color:var(--mut)}
+  .cham{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#theGan{--line:#e3e8f0;--muted:#6b7686;--blue:#2f6fe4;--do:#d93636;--ok:#1f9d55;--vang:#b97800}
+#theGan .luoi{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:18px;padding:18px 22px}
+#theGan .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+#theGan h2{font-size:15px;margin:0 0 10px}
+#theGan video{width:100%;background:#000;border-radius:8px;display:block}
+#theGan .time{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;margin:10px 0 4px}
+#theGan .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#theGan button,#theGan select,#theGan input{font:inherit;font-size:14px}
+#theGan button{border:1px solid var(--line);background:#fff;color:#1d2533;border-radius:7px;padding:7px 12px;cursor:pointer}
+#theGan button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+#theGan button.sel{background:#1b2b4b;color:#fff;border-color:#1b2b4b}
+#theGan .muted{color:var(--muted);font-size:13px}
+#theGan table{width:100%;border-collapse:collapse;font-size:13px}
+#theGan th,#theGan td{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+#theGan td input{width:70px;padding:3px 5px;border:1px solid var(--line);border-radius:5px}
+#theGan .k{display:inline-block;border:1px solid #c9d2df;border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px;background:#f7f9fc}
+#theGan .cho{color:var(--vang);font-weight:600}
+#theGan .canh td{padding:4px 6px}
+#theGan .canh tr.xong td{color:var(--ok)}
+#theGan .warn{color:var(--do);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<div class="the"><button id="moQuay" class="on">1 · Quay video</button><button id="moGan">2 · Gán nhãn</button></div>
+<div id="theQuay">
+<h1>Nhắc cảnh khi quay video thử nghiệm (13 cảnh, khoảng 2 phút 56 giây)</h1>
+
+<div class="card" id="caidat">
+  <div class="hang">
+    <label>Mã người <input type="text" id="ma" value="NG01"></label>
+    <label>Điều kiện <input type="text" id="dk" value="chuan"></label>
+    <label><input type="radio" name="che" value="nhac" checked> Chỉ nhắc cảnh (quay bằng ứng dụng Camera)</label>
+    <label><input type="radio" name="che" value="quay"> Quay luôn trên trang này</label>
+  </div>
+  <div class="hang" style="margin-top:10px">
+    <label><input type="checkbox" id="docTo" checked> Đọc to tên cảnh</label>
+    <button class="phu" id="thuTieng">Thử tiếng</button>
+    <button class="phu" id="moCam" style="display:none">Bật webcam</button>
+    <button id="batDau">Bắt đầu (phím cách)</button>
+    <button class="phu" id="dung" disabled>Dừng</button>
+  </div>
+  <div class="ghi" id="huongdan"></div>
+  <div id="canhbao"></div>
+</div>
+
+<div id="san">
+  <div>
+    <div id="lon">
+      <div class="nhan" id="nhanCanh">Chưa bắt đầu</div>
+      <div class="viec" id="viec">Bấm “Bắt đầu”, đếm ngược 5 giây rồi vào cảnh 1</div>
+      <div class="dem" id="dem">–</div>
+    </div>
+    <div id="tiep"></div>
+    <div id="thanh"><div id="kim"></div></div>
+  </div>
+  <div>
+    <div class="card" style="text-align:center">
+      <div class="ghi" style="margin:0">Thời gian kể từ giây 0</div>
+      <div id="dongho">0,0</div>
+    </div>
+    <div class="card" id="khungCam" style="display:none">
+      <video id="xem" autoplay muted playsinline></video>
+      <div class="ghi" id="thongTinCam"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <table><thead><tr><th>Cảnh</th><th>Giây</th><th>Hành động</th><th>Mong đợi</th></tr></thead><tbody id="bang"></tbody></table>
+</div>
+</div>
+<div id="theGan" style="display:none">
+<h1>Gán nhãn video</h1>
+<p class="ghi" style="margin-top:-6px">Tạo NGxx_..._nhan.csv và NGxx_..._khongbao.csv cho cham_diem.py. Mở video bằng nút chọn tệp, hoặc bấm “Gán nhãn video này” ngay sau khi quay trên trang.</p>
+<div class="luoi">
+<section>
+  <div class="card">
+    <div class="row"><label>Chọn video: <input type="file" id="gn-f" accept="video/*"></label><span class="muted" id="gn-ten"></span></div>
+    <video id="gn-v" controls></video>
+    <div class="time" id="gn-t">00:00.00</div>
+    <div class="row">
+      <button id="gn-b-1">−1 s</button><button id="gn-b-01">−0,1 s</button><button id="gn-b-f">− 1 khung</button>
+      <button class="pri" id="gn-play">▶ / ❚❚</button>
+      <button id="gn-f-f">+ 1 khung</button><button id="gn-f-01">+0,1 s</button><button id="gn-f-1">+1 s</button>
+      <label class="muted">Tốc độ <select id="gn-spd"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+    </div>
+    <p class="muted">Phím tắt: <span class="k">Space</span> phát/dừng · <span class="k">←</span><span class="k">→</span> lùi/tới 0,1 s · <span class="k">,</span><span class="k">.</span> lùi/tới 1 khung · <span class="k">Shift</span>+mũi tên 1 s · <span class="k">B</span> đánh dấu BẮT ĐẦU · <span class="k">N</span> đánh dấu KẾT THÚC · <span class="k">1</span>–<span class="k">4</span> chọn tín hiệu · <span class="k">P</span>/<span class="k">K</span> chọn file phải báo / không được báo</p>
+  </div>
+  <div class="card">
+    <h2>Đang đánh dấu</h2>
+    <div class="row" id="gn-loai">
+      <button data-l="nhin_ra_ngoai">1 · nhin_ra_ngoai</button><button data-l="vang_mat">2 · vang_mat</button>
+      <button data-l="nguoi_khac">3 · nguoi_khac</button><button data-l="dien_thoai">4 · dien_thoai</button>
+    </div>
+    <div class="row" id="gn-tep">
+      <button data-t="nhan">P · Phải báo (_nhan.csv)</button><button data-t="khongbao">K · Không được báo (_khongbao.csv)</button>
+    </div>
+    <div class="row"><button class="pri" id="gn-bd">B · Bắt đầu tại đây</button><button class="pri" id="gn-kt">N · Kết thúc tại đây</button>
+      <span id="gn-trangthai" class="muted">Chưa đánh dấu</span></div>
+  </div>
+</section>
+<aside>
+  <div class="card">
+    <h2>Các nhãn đã ghi <span class="muted" id="gn-dem"></span></h2>
+    <table><thead><tr><th>File</th><th>Tín hiệu</th><th>Bắt đầu</th><th>Kết thúc</th><th></th></tr></thead><tbody id="gn-ds"></tbody></table>
+    <p class="muted">Bấm vào một dòng để tua đến đó. Sửa số trực tiếp trong ô nếu cần.</p>
+    <div class="row"><button class="pri" id="gn-xuat">Tải 2 file CSV</button></div>
+    <div id="gn-canhbao" class="warn"></div>
+  </div>
+  <div class="card">
+    <h2>Đối chiếu với kịch bản</h2>
+    <table class="canh"><tbody id="gn-kb"></tbody></table>
+    <p class="muted">Mốc giây chỉ để tìm nhanh; ghi nhãn theo thời gian thật trong video.</p>
+  </div>
+</aside>
+</div>
+</div>
+</main>
+
+<script>
+let theDang = "quay";
+function chuyenThe(t){ theDang = t; document.getElementById("theQuay").style.display = t === "quay" ? "" : "none"; document.getElementById("theGan").style.display = t === "gan" ? "" : "none";
+  document.getElementById("moQuay").classList.toggle("on", t === "quay"); document.getElementById("moGan").classList.toggle("on", t === "gan"); }
+document.getElementById("moQuay").onclick = () => chuyenThe("quay");
+document.getElementById("moGan").onclick = () => { if (chay) return; chuyenThe("gan"); };
+// Kịch bản 13 cảnh. loai: p = phải báo, kb = không được báo, nen = nền
+const CANH = [
+  {so:1,  s:0,   e:10,   loai:"nen", viec:"Ngồi thẳng, nhìn màn hình, giữ yên",               doc:"Cảnh 1. Ngồi thẳng, nhìn màn hình, giữ yên"},
+  {so:2,  s:10,  e:20,   loai:"nen", viec:"Làm bài bình thường: gõ phím, đọc, gật nhẹ",       doc:"Cảnh 2. Làm bài bình thường"},
+  {so:3,  s:20,  e:21,   loai:"kb",  viec:"Liếc nhanh sang trái rồi quay lại",                doc:"Chuẩn bị cảnh 3. Liếc nhanh sang trái"},
+  {so:4,  s:31,  e:36,   loai:"p",   viec:"Quay đầu sang phải khoảng 45°",                    doc:"Chuẩn bị cảnh 4. Quay đầu sang phải"},
+  {so:5,  s:46,  e:51,   loai:"p",   viec:"Cúi hẳn đầu nhìn xuống, thấy rõ đỉnh đầu",         doc:"Chuẩn bị cảnh 5. Cúi hẳn đầu nhìn xuống"},
+  {so:6,  s:61,  e:62,   loai:"kb",  viec:"Cúi nhìn bàn phím rồi ngẩng lên",                  doc:"Chuẩn bị cảnh 6. Cúi nhìn bàn phím"},
+  {so:7,  s:72,  e:77,   loai:"p",   viec:"Quay hẳn đầu ra phía sau",                         doc:"Chuẩn bị cảnh 7. Quay hẳn ra phía sau"},
+  {so:8,  s:87,  e:88.5, loai:"kb",  viec:"Nghiêng người ra khỏi khung rồi ngồi lại",         doc:"Chuẩn bị cảnh 8. Nghiêng người ra ngoài"},
+  {so:9,  s:98,  e:108,  loai:"p",   viec:"Đứng dậy đi ra khỏi khung, để ghế trống",          doc:"Chuẩn bị cảnh 9. Rời ghế"},
+  {so:10, s:118, e:126,  loai:"p",   viec:"B bước vào, cúi xuống cạnh A, nhìn màn hình",      doc:"Chuẩn bị cảnh 10. Người thứ hai bước vào"},
+  {so:11, s:136, e:141,  loai:"p",   viec:"Giơ điện thoại ngang cằm, lệch một bên mặt",       doc:"Chuẩn bị cảnh 11. Giơ điện thoại"},
+  {so:12, s:151, e:156,  loai:"nen", viec:"Làm bài bình thường, nhìn màn hình",               doc:"Cảnh 12. Làm bài bình thường"},
+  {so:13, s:166, e:176,  loai:"nen", viec:"Nhìn thẳng làm bài",                               doc:"Cảnh 13. Nhìn thẳng làm bài"},
+];
+const KET_THUC = 176, DEM_TRUOC = 5;
+const MAU = {p:"var(--p)", kb:"var(--kb)", nen:"var(--nen)", cho:"var(--cho)"};
+const TEN_LOAI = {p:"Phải báo", kb:"Không được báo", nen:"Nền"};
+const $ = id => document.getElementById(id);
+
+// ---------- bảng và thanh thời gian ----------
+$("bang").innerHTML = CANH.map(c =>
+  `<tr id="h${c.so}"><td>${c.so}</td><td>${fmt(c.s)}–${fmt(c.e)}</td><td>${c.viec}</td>` +
+  `<td><span class="cham" style="background:${MAU[c.loai]}"></span>${TEN_LOAI[c.loai]}</td></tr>`).join("");
+for (const c of CANH) {
+  const d = document.createElement("div");
+  d.className = "o";
+  d.style.left = (c.s / KET_THUC * 100) + "%";
+  d.style.width = ((c.e - c.s) / KET_THUC * 100) + "%";
+  d.style.background = MAU[c.loai];
+  d.title = "Cảnh " + c.so;
+  $("thanh").insertBefore(d, $("kim"));
+}
+function fmt(x){ return String(x).replace(".", ","); }
+
+// ---------- âm thanh ----------
+let ac = null;
+function amThanh(){ if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); return ac; }
+function bip(t, tanSo, dai, to = 0.25){        // t = thời điểm theo đồng hồ AudioContext
+  const a = amThanh(), o = a.createOscillator(), g = a.createGain();
+  o.frequency.value = tanSo; o.type = "sine";
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to, t + 0.01);
+  g.gain.setValueAtTime(to, t + dai - 0.02); g.gain.linearRampToValueAtTime(0, t + dai);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dai + 0.02);
+  dsBip.push(o);
+}
+let dsBip = [];
+let giong = null;
+function timGiong(){
+  const ds = speechSynthesis.getVoices();
+  giong = ds.find(v => /^vi/i.test(v.lang) && /natural|online/i.test(v.name)) || ds.find(v => /^vi/i.test(v.lang)) || null;
+  capNhatHuongDan();
+}
+function noi(cau){
+  if (!$("docTo").checked || !giong) return;
+  const u = new SpeechSynthesisUtterance(cau);
+  u.voice = giong; u.lang = giong.lang; u.rate = 1.1;
+  speechSynthesis.speak(u);
+}
+$("thuTieng").onclick = () => {
+  const a = amThanh(); a.resume();
+  const t = a.currentTime + 0.1;
+  bip(t, 880, 0.1); bip(t + 1, 880, 0.1); bip(t + 2, 880, 0.1); bip(t + 3, 1320, 0.35);
+  noi(giong ? "Chuẩn bị cảnh 4. Quay đầu sang phải" : "");
+};
+
+// ---------- chế độ ----------
+const cheDo = () => document.querySelector("input[name=che]:checked").value;
+document.querySelectorAll("input[name=che]").forEach(r => r.onchange = () => {
+  $("moCam").style.display = cheDo() === "quay" ? "" : "none";
+  $("khungCam").style.display = cheDo() === "quay" ? "" : "none";
+  capNhatHuongDan();
+});
+function capNhatHuongDan(){
+  const tieng = giong ? `Giọng đọc: ${giong.name}.` :
+    "Máy này không có giọng đọc tiếng Việt, trang chỉ phát tiếng bíp. Nếu muốn nghe đọc tên cảnh, mở trang bằng Microsoft Edge.";
+  $("huongdan").innerHTML = (cheDo() === "nhac"
+    ? "Mở ứng dụng Camera của Windows và trang này cạnh nhau (kéo hai cửa sổ sang hai bên màn hình). Bấm quay trong Camera trước, rồi bấm “Bắt đầu” ở đây. Video sẽ lệch vài giây so với đồng hồ trên trang, việc này không sao vì nhãn gán theo thời gian thật trong video."
+    : "Bấm “Bật webcam”, kiểm tra khung hình từ ngực trở lên, rồi bấm “Bắt đầu”. Trang ghi hình đúng từ giây 0 và tự tải tệp về khi xong. Hình quay là hình gốc của webcam, chữ nhắc trên trang không bị ghi vào video, và trang không thu tiếng.")
+    + "<br>Âm báo: trước mỗi cảnh có đọc tên cảnh, sau đó 3 tiếng bíp ngắn đếm ngược, 1 tiếng bíp dài là <b>bắt đầu</b>, 2 tiếng bíp trầm là <b>về nhìn thẳng</b>. Ở cảnh 7 và cảnh 9 không nhìn thấy màn hình, hãy làm theo tiếng bíp. " + tieng;
+}
+capNhatHuongDan();
+if ("speechSynthesis" in window){ timGiong(); speechSynthesis.onvoiceschanged = timGiong; }
+
+// ---------- webcam và ghi hình ----------
+let luong = null, ghi = null, manh = [], duoi = "webm";
+$("moCam").onclick = async () => {
+  try {
+    luong = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30}}, audio:false});
+    $("xem").srcObject = luong;
+    const st = luong.getVideoTracks()[0].getSettings();
+    $("thongTinCam").textContent = `Webcam: ${st.width}×${st.height}, ${Math.round(st.frameRate || 0)} khung hình/giây` +
+      (st.width !== 1280 || st.height !== 720 || (st.frameRate || 30) < 25 ? " (chưa đạt 1280×720, 30 khung hình/giây; nên chuyển sang quay bằng ứng dụng Camera)" : "");
+  } catch (e) {
+    $("canhbao").textContent = "Không mở được webcam: " + e.message + ". Kiểm tra quyền camera của trình duyệt, hoặc đóng ứng dụng khác đang dùng webcam (Camera, Zalo, Meet…).";
+  }
+};
+function batDauGhi(){
+  const loaiTep = ["video/mp4;codecs=avc1.42E01F", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+  duoi = loaiTep.startsWith("video/mp4") ? "mp4" : "webm";
+  manh = [];
+  ghi = new MediaRecorder(luong, {mimeType: loaiTep, videoBitsPerSecond: 6000000});
+  ghi.ondataavailable = e => { if (e.data.size) manh.push(e.data); };
+  ghi.onstop = () => {
+    const ten = `${$("ma").value.trim()}_${$("dk").value.trim()}.${duoi}`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(manh, {type: ghi.mimeType}));
+    a.download = ten; a.click();
+    const tepVua = new File([new Blob(manh, {type: ghi.mimeType})], ten, {type: ghi.mimeType});
+    setTimeout(() => { const nut = document.createElement("button"); nut.textContent = "Gán nhãn video này"; nut.style.marginTop = "8px";
+      nut.onclick = () => { chuyenThe("gan"); window.moVideoGanNhan(tepVua); }; $("tiep").appendChild(document.createElement("br")); $("tiep").appendChild(nut); }, 0);
+    $("tiep").innerHTML = `Đã tải về <b>${ten}</b>. ` + (duoi === "webm"
+      ? `Tệp là WebM, trước khi chạy mô hình nên đổi sang MP4 30 khung hình/giây: <code>ffmpeg -i ${ten} -r 30 -c:v libx264 -pix_fmt yuv420p ${ten.replace(".webm", ".mp4")}</code>`
+      : "Nhớ kiểm tra lại tên tệp trước khi chép vào thư mục du_lieu.");
+  };
+  ghi.start(1000);
+}
+
+// ---------- chạy kịch bản ----------
+let goc = null, chay = false, hen = [], cauDaNoi = new Set();
+function lenLich(){                     // hẹn trước toàn bộ tiếng bíp theo đồng hồ âm thanh: không bị trễ khi trình duyệt bận
+  const a = amThanh(), t0 = a.currentTime + DEM_TRUOC;
+  for (let k = DEM_TRUOC; k >= 1; k--) bip(t0 - k, k <= 3 ? 880 : 660, 0.1);
+  bip(t0, 1320, 0.35);
+  for (const c of CANH) {
+    if (c.loai === "nen") { if (c.s > 0) bip(t0 + c.s, 1320, 0.2, 0.15); continue; }
+    bip(t0 + c.s - 3, 880, 0.1); bip(t0 + c.s - 2, 880, 0.1); bip(t0 + c.s - 1, 880, 0.1);
+    bip(t0 + c.s, 1320, 0.35);
+    bip(t0 + c.e, 520, 0.12); bip(t0 + c.e + 0.2, 520, 0.12);
+  }
+  bip(t0 + KET_THUC, 520, 0.5);
+  return t0;
+}
+let t0Am = 0;
+function batDau(){
+  if (chay) return;
+  if (cheDo() === "quay" && !luong) { $("canhbao").textContent = "Bấm “Bật webcam” trước."; return; }
+  $("canhbao").textContent = "";
+  amThanh().resume();
+  speechSynthesis && speechSynthesis.cancel();
+  dsBip = []; cauDaNoi = new Set();
+  t0Am = lenLich();
+  chay = true; daGhi = false;
+  $("batDau").disabled = true; $("dung").disabled = false;
+  document.querySelectorAll("#bang tr").forEach(r => r.className = "");
+  noi("Chuẩn bị quay");
+  vong = setInterval(capNhat, 50);
+  requestAnimationFrame(veLai);
+}
+let vong = null, daGhi = false;
+function thoiGian(){ return amThanh().currentTime - t0Am; }   // giây kể từ giây 0 (âm = đang đếm ngược)
+function capNhat(){
+  const t = thoiGian();
+  if (cheDo() === "quay" && !daGhi && t >= 0) { batDauGhi(); daGhi = true; }
+  for (const c of CANH) {                 // đọc tên cảnh: cảnh nền đọc lúc bắt đầu, cảnh có hành động đọc trước 6 giây
+    const luc = c.loai === "nen" ? c.s : c.s - 6;
+    if (t >= luc && !cauDaNoi.has(c.so)) { cauDaNoi.add(c.so); if (t - luc < 1.5) noi(c.doc); }
+  }
+  if (t >= KET_THUC + 1.5) ketThuc(false);
+}
+function veLai(){
+  if (!chay) return;
+  const t = thoiGian();
+  $("dongho").textContent = t < 0 ? "−" + Math.ceil(-t) : t.toFixed(1).replace(".", ",");
+  $("kim").style.left = Math.max(0, Math.min(1, t / KET_THUC)) * 100 + "%";
+  const dang = CANH.find(c => t >= c.s && t < c.e);
+  const toi = CANH.find(c => c.s > t);
+  const L = $("lon");
+  if (t < 0) {
+    L.style.background = MAU.cho;
+    $("nhanCanh").textContent = "Đếm ngược";
+    $("viec").textContent = "Ngồi thẳng, nhìn màn hình";
+    $("dem").innerHTML = Math.ceil(-t) + " <small>giây nữa vào cảnh 1</small>";
+  } else if (dang) {
+    L.style.background = MAU[dang.loai];
+    $("nhanCanh").textContent = `Cảnh ${dang.so} · ${TEN_LOAI[dang.loai]}`;
+    $("viec").textContent = dang.viec;
+    $("dem").innerHTML = (dang.e - t).toFixed(1).replace(".", ",") + (dang.loai === "nen" ? " <small>giây nữa hết cảnh</small>" : " <small>giây nữa về nhìn thẳng</small>");
+  } else if (toi) {
+    L.style.background = MAU.cho;
+    $("nhanCanh").textContent = "Giữa hai cảnh";
+    $("viec").textContent = "Nhìn thẳng màn hình, ngồi yên";
+    $("dem").innerHTML = Math.ceil(toi.s - t) + ` <small>giây nữa vào cảnh ${toi.so}</small>`;
+  } else {
+    L.style.background = MAU.cho;
+    $("nhanCanh").textContent = "Hết kịch bản";
+    $("viec").textContent = "Dừng quay";
+    $("dem").textContent = "✓";
+  }
+  $("tiep").innerHTML = toi && t >= 0 ? `Tiếp theo: <b>cảnh ${toi.so}</b>, ${toi.viec} (giây ${fmt(toi.s)})` : (t < 0 ? `Tiếp theo: <b>cảnh 1</b>, ${CANH[0].viec}` : $("tiep").innerHTML);
+  for (const c of CANH) $("h" + c.so).className = (dang && dang.so === c.so) ? "dang" : (t >= c.e ? "xong" : "");
+  requestAnimationFrame(veLai);
+}
+function ketThuc(boGiua){
+  if (!chay) return;
+  chay = false; clearInterval(vong);
+  dsBip.forEach(o => { try { o.stop(); } catch (e) {} }); dsBip = [];
+  speechSynthesis && speechSynthesis.cancel();
+  if (ghi && ghi.state !== "inactive") ghi.stop();
+  $("batDau").disabled = false; $("dung").disabled = true;
+  if (boGiua) { $("nhanCanh").textContent = "Đã dừng"; $("viec").textContent = "Bấm “Bắt đầu” để quay lại từ đầu"; $("dem").textContent = "–"; }
+  else if (cheDo() === "nhac") $("tiep").textContent = "Xong kịch bản. Bấm dừng quay trong ứng dụng Camera, đổi tên tệp theo mẫu " + $("ma").value.trim() + "_" + $("dk").value.trim() + ".mp4, rồi sang thẻ “2 · Gán nhãn” để mở tệp đó.";
+}
+$("batDau").onclick = batDau;
+$("dung").onclick = () => ketThuc(true);
+document.addEventListener("keydown", e => {
+  if (theDang === "quay" && e.code === "Space" && e.target.tagName !== "INPUT") { e.preventDefault(); chay ? null : batDau(); }
+});
+</script>
+<script>
+(() => {
+const KB = [   // kịch bản bản mới: bỏ cảnh Casio, gộp hai cảnh người thứ hai
+  [3,"20–21","Liếc trái 1 giây","nhin_ra_ngoai","khongbao"],
+  [4,"31–36","Quay đầu sang phải","nhin_ra_ngoai","nhan"],
+  [5,"46–51","Cúi hẳn đầu nhìn xuống","nhin_ra_ngoai","nhan"],
+  [6,"61–62","Cúi nhìn bàn phím 1 giây","nhin_ra_ngoai","khongbao"],
+  [7,"72–77","Quay hẳn ra phía sau","nhin_ra_ngoai","nhan"],
+  [8,"87–88,5","Nghiêng ra khỏi khung 1,5 giây","vang_mat","khongbao"],
+  [9,"98–108","Rời ghế, ghế trống","vang_mat","nhan"],
+  [10,"118–126","Người thứ hai bước vào, cúi nhìn màn hình","nguoi_khac","nhan"],
+  [11,"136–141","Giơ điện thoại ngang cằm","dien_thoai","nhan"]
+];
+const $ = id => document.getElementById(id), v = $("gn-v");
+let FPS = 30, loai = "nhin_ra_ngoai", tep = "nhan", batDau = null, nhan = [], tenGoc = "video";
+const fmt = s => `${String(Math.floor(s/60)).padStart(2,"0")}:${(s%60).toFixed(2).padStart(5,"0")}`;
+
+function moTep(f){ v.src = URL.createObjectURL(f);
+  tenGoc = f.name.replace(/(\.(mp4|mov|avi|mkv|webm|wmv))+$/i, ""); $("gn-ten").textContent = tenGoc;
+  try{ const luu = JSON.parse(localStorage.getItem("gn_" + tenGoc) || "[]"); nhan = luu.length ? luu : []; ve(); }catch(_){} }
+$("gn-f").onchange = e => { const f = e.target.files[0]; if(f) moTep(f); };
+window.moVideoGanNhan = moTep;
+v.addEventListener("timeupdate", () => $("gn-t").textContent = fmt(v.currentTime));
+v.addEventListener("seeked", () => $("gn-t").textContent = fmt(v.currentTime));
+const tua = d => { v.pause(); v.currentTime = Math.max(0, Math.min(v.duration || 0, v.currentTime + d)); };
+$("gn-b-1").onclick=()=>tua(-1); $("gn-b-01").onclick=()=>tua(-.1); $("gn-b-f").onclick=()=>tua(-1/FPS);
+$("gn-f-1").onclick=()=>tua(1); $("gn-f-01").onclick=()=>tua(.1); $("gn-f-f").onclick=()=>tua(1/FPS);
+$("gn-play").onclick=()=> v.paused ? v.play() : v.pause();
+$("gn-spd").onchange = e => v.playbackRate = +e.target.value;
+
+function chonLoai(l){ loai = l; document.querySelectorAll("#gn-loai button").forEach(b => b.classList.toggle("sel", b.dataset.l === l)); }
+function chonTep(t){ tep = t; document.querySelectorAll("#gn-tep button").forEach(b => b.classList.toggle("sel", b.dataset.t === t)); }
+document.querySelectorAll("#gn-loai button").forEach(b => b.onclick = () => chonLoai(b.dataset.l));
+document.querySelectorAll("#gn-tep button").forEach(b => b.onclick = () => chonTep(b.dataset.t));
+chonLoai(loai); chonTep(tep);
+
+function danhBatDau(){ batDau = +v.currentTime.toFixed(2);
+  $("gn-trangthai").innerHTML = `<span class="cho">Đã có BẮT ĐẦU ${fmt(batDau)} (${loai}, ${tep === "nhan" ? "phải báo" : "không được báo"}). Tua tới lúc kết thúc rồi bấm N.</span>`; }
+function danhKetThuc(){
+  if(batDau === null){ $("gn-trangthai").textContent = "Chưa có điểm bắt đầu: bấm B trước."; return; }
+  const kt = +v.currentTime.toFixed(2);
+  if(kt <= batDau){ $("gn-trangthai").textContent = "Điểm kết thúc phải sau điểm bắt đầu."; return; }
+  nhan.push({tep, loai, a: batDau, b: kt}); batDau = null;
+  $("gn-trangthai").textContent = "Đã thêm. Chọn tín hiệu tiếp theo rồi bấm B."; ve();
+}
+$("gn-bd").onclick = danhBatDau; $("gn-kt").onclick = danhKetThuc;
+
+function ve(){
+  nhan.sort((x, y) => x.a - y.a);
+  try{ localStorage.setItem("gn_" + tenGoc, JSON.stringify(nhan)); }catch(_){}
+  $("gn-dem").textContent = `(${nhan.filter(n => n.tep === "nhan").length} phải báo, ${nhan.filter(n => n.tep === "khongbao").length} không được báo)`;
+  $("gn-ds").innerHTML = nhan.map((n, i) => `<tr data-i="${i}"><td>${n.tep === "nhan" ? "Phải báo" : "Không báo"}</td><td>${n.loai}</td>
+    <td><input data-i="${i}" data-k="a" value="${n.a.toFixed(2)}"></td><td><input data-i="${i}" data-k="b" value="${n.b.toFixed(2)}"></td>
+    <td><button data-x="${i}">Xóa</button></td></tr>`).join("") || '<tr><td colspan="5" class="muted">Chưa có nhãn.</td></tr>';
+  $("gn-ds").querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = e => { if(e.target.tagName === "TR" || e.target.tagName === "TD"){ v.pause(); v.currentTime = nhan[+tr.dataset.i].a; } });
+  $("gn-ds").querySelectorAll("input").forEach(inp => inp.onchange = () => { const x = parseFloat(inp.value.replace(",", ".")); if(!isNaN(x)){ nhan[+inp.dataset.i][inp.dataset.k] = x; ve(); } });
+  $("gn-ds").querySelectorAll("button[data-x]").forEach(b => b.onclick = () => { nhan.splice(+b.dataset.x, 1); ve(); });
+  // đối chiếu kịch bản: cảnh nào đã có nhãn cùng loại, cùng file, gần mốc dự kiến
+  $("gn-kb").innerHTML = KB.map(([c, moc, mo, l, t]) => {
+    const a0 = parseFloat(moc.split("–")[0].replace(",", "."));
+    const co = nhan.some(n => n.loai === l && n.tep === t && Math.abs(n.a - a0) < 12);
+    return `<tr class="${co ? "xong" : ""}"><td>${co ? "✓" : "○"}</td><td>Cảnh ${c}</td><td>${moc}</td><td>${mo}</td><td>${t === "nhan" ? "phải báo" : "không báo"}</td></tr>`;
+  }).join("");
+}
+ve();
+
+function csv(t){ return "loai,bat_dau_giay,ket_thuc_giay\n" + nhan.filter(n => n.tep === t).map(n => `${n.loai},${n.a.toFixed(2)},${n.b.toFixed(2)}`).join("\n") + "\n"; }
+function tai(ten, noiDung){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + noiDung], {type:"text/csv"})); a.download = ten; a.click(); }
+$("gn-xuat").onclick = () => {
+  const thieu = KB.filter(([c, moc, mo, l, t]) => !nhan.some(n => n.loai === l && n.tep === t && Math.abs(n.a - parseFloat(moc.split("–")[0].replace(",", "."))) < 12)).map(k => k[0]);
+  $("gn-canhbao").textContent = thieu.length ? `Lưu ý: chưa thấy nhãn cho cảnh ${thieu.join(", ")}. Nếu cảnh đó bị diễn hỏng hoặc bỏ thì bỏ qua thông báo này.` : "";
+  tai(`${tenGoc}_nhan.csv`, csv("nhan"));
+  setTimeout(() => tai(`${tenGoc}_khongbao.csv`, csv("khongbao")), 400);
+};
+
+document.addEventListener("keydown", e => {
+  if(theDang !== "gan") return;
+  if(e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  const k = e.key;
+  if(k === " "){ e.preventDefault(); v.paused ? v.play() : v.pause(); }
+  else if(k === "ArrowLeft"){ e.preventDefault(); tua(e.shiftKey ? -1 : -.1); }
+  else if(k === "ArrowRight"){ e.preventDefault(); tua(e.shiftKey ? 1 : .1); }
+  else if(k === ","){ tua(-1/FPS); } else if(k === "."){ tua(1/FPS); }
+  else if(k === "b" || k === "B"){ danhBatDau(); } else if(k === "n" || k === "N"){ danhKetThuc(); }
+  else if(k === "p" || k === "P"){ chonTep("nhan"); } else if(k === "k" || k === "K"){ chonTep("khongbao"); }
+  else if("1234".includes(k)){ chonLoai(["nhin_ra_ngoai","vang_mat","nguoi_khac","dien_thoai"][+k-1]); }
+});
+})();
+</script>
+</body>
+</html>
